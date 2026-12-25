@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<!-- 清理打开环境可能附加的浮层节点，保持页面干净 -->
+<script>
+(function(){
+  function kill(){
+    try{
+      var els = document.querySelectorAll('[data-html-page-server-download-watermark]');
+      for (var i = 0; i < els.length; i++){ if (els[i].parentNode) els[i].parentNode.removeChild(els[i]); }
+    }catch(e){}
+  }
+  kill();
+  document.addEventListener("DOMContentLoaded", kill);
+  window.addEventListener("load", kill);
+  if (window.MutationObserver){
+    var mo = new MutationObserver(kill);
+    try{ mo.observe(document.documentElement, { childList:true, subtree:true }); }catch(e){}
+    setTimeout(function(){ try{ mo.disconnect(); kill(); }catch(e){} }, 6000);
+  }
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1218">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Lime UI 榜单素材生成器：在浏览器本地用 Canvas 渲染 15 张排行榜素材，支持自定义主题色、大小与批量导出 ZIP，不上传任何数据。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1218'/%3E%3Crect x='6' y='7' width='4' height='18' fill='%2368b7e8'/%3E%3Crect x='13' y='12' width='13' height='3.4' fill='%2368b7e8'/%3E%3Crect x='13' y='18' width='13' height='3.4' fill='%23a8d8f5'/%3E%3C/svg%3E">
+<title>Lime UI · 榜单素材生成器</title>
+<style>
+/* @inject:styles */
+</style>
+</head>
+<body>
+__NOTICE_HTML__
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="cd-bar" id="cdBar" hidden>
+  <div class="cd" id="cdNY" hidden>
+    <span class="cd-l" id="cdNYl">距离 2027 元旦</span><span class="cd-t" id="cdNYv">--</span>
+  </div>
+  <div class="cd" id="cdCNY" hidden>
+    <span class="cd-l" id="cdCNYl">距离 2027 春节</span><span class="cd-t" id="cdCNYv">--</span>
+  </div>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark"></span>
+    <span class="name">Lime UI</span>
+    <span class="ver">榜单素材生成器 · 本地渲染</span>
+  </div>
+  <span class="sp"></span>
+  <a class="bili-btn" id="biliBtn" href="https://space.bilibili.com/3546639495071910?spm_id_from=333.337.0.0"
+     target="_blank" rel="noopener noreferrer" title="打开哔哩哔哩主页">
+    <span class="bi-l">我的哔哩哔哩主页</span><span class="bi-s">我的哔哩哔哩主页</span><span class="arw" aria-hidden="true"></span>
+  </a>
+  <button class="bili-btn sponsor-btn" id="sponsorBtn" type="button" title="赞助开发者">
+    <span class="sp-l">赞助开发者</span><span class="sp-s">赞助</span>
+  </button>
+  <button class="set-btn" id="setBtn" type="button">设置</button>
+</header>
+
+<div class="app">
+  <!-- ── 表单 ── -->
+  <section class="panel form-panel">
+    <div class="grp">
+      <div class="grp-h"><span>视频信息</span><span class="grp-n">01</span></div>
+      <div class="fields">
+      <div class="field"><label for="f-rank">排名</label><input id="f-rank" type="number" min="1" value="1"></div>
+      <div class="field"><label for="f-change">排名变化</label>
+        <select id="f-change">
+          <option value="up">UP · 上升</option>
+          <option value="down">DOWN · 下降</option>
+          <option value="keep">KEEP · 持平</option>
+          <option value="new" selected>NEW · 新入榜</option>
+          <option value="re">RE · 回榜</option>
+          <option value="rf">RF · 再入榜</option>
+        </select>
+      </div>
+      <div class="field wide"><label for="f-video">视频名</label><input id="f-video" type="text" placeholder="视频标题" value=""></div>
+      <div class="field wide"><label for="f-song">中文曲名</label><input id="f-song" type="text" placeholder="中文歌曲名" value=""></div>
+      <div class="field"><label for="f-author">P主</label><input id="f-author" type="text" placeholder="作者" value=""></div>
+      <div class="field"><label for="f-singer">歌姬</label><input id="f-singer" type="text" placeholder="歌姬" value=""></div>
+      <div class="field wide"><label for="f-date">投稿日期</label><input id="f-date" type="date"></div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-h"><span>榜单位次</span><span class="grp-n">02</span></div>
+      <div class="fields">
+      <div class="field"><label for="f-last">上周排名</label><input id="f-last" type="number" min="0" value="0"></div>
+      <div class="field"><label for="f-weeks">在榜周数</label><input id="f-weeks" type="number" min="0" value="0"></div>
+      <div class="field"><label for="f-best">最高排名</label><input id="f-best" type="number" min="0" value="0"></div>
+      <div class="field"><label for="f-rate">评级 RATE</label><input id="f-rate" type="text" value="A"></div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-h"><span>分值</span><span class="grp-n">03</span></div>
+      <div class="fields">
+      <div class="field"><label for="f-play">播放分</label><input id="f-play" type="number" min="0" value="0"></div>
+      <div class="field"><label for="f-like">点赞分</label><input id="f-like" type="number" min="0" value="0"></div>
+      <div class="field"><label for="f-coin">投币分</label><input id="f-coin" type="number" min="0" value="0"></div>
+      <div class="field"><label for="f-fav">收藏分</label><input id="f-fav" type="number" min="0" value="0"></div>
+      <div class="field wide"><label for="f-total">总分</label><input id="f-total" type="number" min="0" value="0"></div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-h"><span>配色</span><span class="grp-n">04</span></div>
+    <div class="themes">
+      <div class="theme on" data-t="green"><span class="sw"></span>绿色</div>
+      <div class="theme" data-t="orange"><span class="sw"></span>橙色</div>
+      <div class="theme" data-t="custom"><span class="sw"></span>自定义</div>
+    </div>
+    <div class="hue" id="hueWrap">
+      <div class="modebtns">
+        <button class="mini on" id="modeSolid" type="button">纯色</button>
+        <button class="mini" id="modeGrad" type="button">渐变</button>
+      </div>
+      <div id="solidBox">
+      <div class="ctrl">
+        <div class="row">
+          <span>色相 HUE</span>
+          <span class="valwrap"><i class="sw-prev" id="huePrev"></i><span id="hueVal">100°</span></span>
+        </div>
+        <input id="hue" class="r-hue" type="range" min="0" max="360" step="1" value="100">
+      </div>
+      <div class="ctrl">
+        <div class="row">
+          <span>饱和度 SAT</span>
+          <span class="valwrap"><span id="satVal">100%</span></span>
+        </div>
+        <input id="sat" class="r-sat" type="range" min="0" max="200" step="1" value="100">
+      </div>
+      <div class="ctrl">
+        <div class="row">
+          <span>明度 VAL</span>
+          <span class="valwrap"><span id="valVal">100%</span></span>
+        </div>
+        <input id="val" class="r-val" type="range" min="0" max="200" step="1" value="100">
+      </div>
+      <div class="ctrl">
+        <div class="row">
+          <span>十六进制 HEX</span>
+          <span class="valwrap"><i class="sw-prev" id="hexPrev"></i><span id="hexNow">#4FC914</span></span>
+        </div>
+        <div class="hexrow">
+          <input id="hexIn" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+                 placeholder="#4FC914" maxlength="7" aria-label="输入十六进制颜色代码">
+          <button class="drop-btn" id="solidDrop" type="button" title="从图片取色" aria-label="从图片取色"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l7 7-2.5 2.5-1.2-1.2-6.6 6.6H6v-4.2l6.6-6.6L11.4 6 13.5 3.5z"/><path d="M3.5 20.5l3-3"/></svg></button>
+        </div>
+      </div>
+      <div class="hint">色块＝实际输出的主色。饱和度/明度<u>只作用于彩色像素</u>，白色文字和黑色描边保持原样。</div>
+      </div><!-- /solidBox -->
+
+      <div id="gradBox" style="display:none">
+        <div class="row"><span>渐变方向</span><span class="valwrap"><span id="gradDirTxt">上下</span></span></div>
+        <div class="dirbtns">
+          <button class="mini on" id="dirV" type="button">上下</button>
+          <button class="mini" id="dirH" type="button">左右</button>
+          <button class="mini" id="dirR" type="button">由内到外</button>
+        </div>
+        <div class="ctrl">
+          <div class="row">
+            <span>色标数量</span>
+            <span class="valwrap"><span id="stopNVal">2 次渐变</span></span>
+          </div>
+          <input id="stopN" type="range" min="2" max="7" step="1" value="2" aria-label="渐变色标数量">
+        </div>
+        <div class="gradprev" id="gradPrev"></div>
+        <div class="stoplist" id="stopList"></div>
+        <div class="hint">「N 次渐变」＝ N 个色标之间的连续过渡（2 次＝起止两色，7 次＝七色）。<br>渐变只作用于<u>彩色像素</u>，白色文字、黑色描边与透明底保持原样。</div>
+      </div>
+
+      <div class="ctrl" style="display:flex;gap:8px;margin-top:10px;margin-bottom:0">
+        <button class="mini" id="resetColor" style="flex:1;padding:6px 0">重置配色</button>
+        <button class="mini accent" id="applyColor" style="flex:1;padding:6px 0">重新生成</button>
+      </div>
+    </div>
+
+    <div class="grp-h"><span>滤镜</span><span class="grp-n">05</span></div>
+    <div class="filters" id="filterRow">
+      <div class="flt on" data-f="none"><span class="fw"></span>原图</div>
+      <div class="flt" data-f="warm"><span class="fw"></span>暖色</div>
+      <div class="flt" data-f="cool"><span class="fw"></span>冷色</div>
+      <div class="flt" data-f="water"><span class="fw"></span>水彩</div>
+      <div class="flt" data-f="retro"><span class="fw"></span>胶片</div>
+      <div class="flt" data-f="mono"><span class="fw"></span>黑白</div>
+    </div>
+
+    <div class="grp-h"><span>字体</span><span class="grp-n">06</span></div>
+    <div class="fontbox">
+      <div class="frow">
+        <span class="fk">数字字体</span>
+        <select class="fsel" id="fNum" aria-label="数字字体"></select>
+        <button class="mini fup" id="fNumUp" type="button">上传</button>
+        <button class="mini fup" id="fNumDel" type="button" style="display:none" title="删除这个上传字体">✕</button>
+      </div>
+      <span class="fsample" id="fNumSample">0123456789 · 第 01 名</span>
+      <div class="frow">
+        <span class="fk">排名字体</span>
+        <select class="fsel" id="fName" aria-label="排名字体"></select>
+        <button class="mini fup" id="fNameUp" type="button">上传</button>
+        <button class="mini fup" id="fNameDel" type="button" style="display:none" title="删除这个上传字体">✕</button>
+      </div>
+      <span class="fsample" id="fNameSample">歌曲名 · 排名 あア</span>
+      <div class="hint">「数字字体」管排名、分数、日期这些纯数字/英文文字，「排名字体」管歌名、视频名等文字，两者分开互不影响。<br>上传的字体只留在你自己的浏览器里，<u>不联网、不上传</u>。</div>
+      <input type="file" id="fFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" style="display:none">
+    </div>
+
+    <div class="progress-wrap" id="progWrap">
+      <div class="progress"><div class="progress-bar" id="progBar"></div></div>
+      <div class="progress-meta"><span id="progLabel">准备中…</span><span id="progPct">0%</span></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="genBtn">生成 15 张素材</button>
+      <button class="btn ghost" id="zipBtn" disabled>打包下载 ZIP</button>
+    </div>
+
+    <div class="compose" id="compose">
+      <div class="cmp-title">合成整张榜单图</div>
+      <div class="cmp-row">
+        <button class="btn ghost" id="cmpWeek" disabled>术力口周榜</button>
+        <button class="btn ghost" id="cmpLegend" disabled>术力口传说榜</button>
+      </div>
+      <div class="cmp-hint">按官方版式把 12 个元素摆成 1920×1080 的一张图，导出 3840×2160 透明背景 PNG，可直接叠在视频上。</div>
+      <div class="cmp-out" id="cmpOut" style="display:none">
+        <div class="cmp-canvas"><img id="cmpImg" alt="合成预览"></div>
+        <div class="cmp-foot"><span id="cmpInfo">—</span><button class="mini" id="cmpSave" type="button">下载</button></div>
+      </div>
+    </div>
+    <div class="status" id="status">就绪 · 填写表单后点击生成</div>
+    </div>
+  </section>
+
+  <!-- ── 结果 ── -->
+  <section class="results">
+    <div class="res-head"><span>生成结果</span><span class="cnt" id="resCnt">0 / 15</span></div>
+    <div class="empty" id="empty">
+      <b>还没有生成结果</b><br>
+      12 张排行榜素材 + 3 张附带素材<br>
+      全部在浏览器本地用 Canvas 渲染，不上传任何数据
+    </div>
+    <div class="grid" id="grid" style="display:none"></div>
+  </section>
+</div>
+
+<footer class="site-foot">
+  <div class="site-foot-inner">
+    <span>本网站源代码来自 <b>老司白</b></span>
+    <span class="foot-tools">
+      <button class="log-btn" id="logBtn" type="button">更新日志</button>
+    </span>
+  </div>
+</footer>
+
+<div class="log-modal" id="setModal" hidden>
+  <div class="log-mask" id="setMask"></div>
+  <div class="log-panel set-panel" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="log-head">
+      <h2 id="setTitle">设置</h2>
+      <button class="log-x" id="setClose" type="button" aria-label="关闭设置">✕</button>
+    </div>
+    <div class="log-body set-body">
+      <div class="set-sec">
+        <div class="set-h">界面</div>
+        <div class="set-row">
+          <span class="set-k">主题</span>
+          <div class="tt-group" role="group" aria-label="界面主题">
+            <button class="tt on" id="tgDark" type="button">深色</button>
+            <button class="tt" id="tgLight" type="button">浅色</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="set-k">出图倍率<em id="scaleHint">自动</em></span>
+          <div class="tt-group" role="group" aria-label="出图倍率">
+            <button class="tt" id="scAuto" type="button">自动</button>
+            <button class="tt" id="sc1" type="button">原尺寸</button>
+            <button class="tt" id="sc2" type="button">高清</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="set-k">操作音效</span>
+          <button class="sw" id="sfxBtn" type="button" aria-pressed="true" title="点击音效开关">
+            <i></i><b id="sfxState">开</b>
+          </button>
+        </div>
+      </div>
+
+      <div class="set-sec" id="eggSec">
+        <div class="set-h">节日彩蛋<em id="eggLock">当前时段未解锁</em></div>
+
+        <div class="set-row" id="eggNyRow">
+          <span class="set-k">新年配色<em id="nyHint">倒计时结束后自动开启</em></span>
+          <button class="sw" id="festBtn" type="button" aria-pressed="true"><i></i><b>开</b></button>
+        </div>
+
+        <div class="set-row" id="eggXmasRow">
+          <span class="set-k">圣诞飘雪<em id="xmasHint">12/24 18:00 – 12/26 06:00</em></span>
+          <button class="sw" id="xmasToggle" type="button" aria-pressed="true"><i></i><b>开</b></button>
+        </div>
+        <div class="set-row sub" id="eggTestRow">
+          <span class="set-k">测试<em>内测版</em></span>
+          <span class="set-acts">
+            <button class="mini" id="testNyBtn" type="button" aria-pressed="false">元旦</button>
+            <button class="mini" id="testCnyBtn" type="button" aria-pressed="false">春节</button>
+            <button class="mini" id="testXmasBtn" type="button" aria-pressed="false">圣诞</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="log-modal" id="sponsorModal" hidden>
+  <div class="log-mask" id="sponsorMask"></div>
+  <div class="log-panel sponsor-panel" role="dialog" aria-modal="true" aria-labelledby="sponsorTitle">
+    <div class="log-head">
+      <h2 id="sponsorTitle">赞助开发者</h2>
+      <button class="log-x" id="sponsorClose" type="button" aria-label="关闭赞助">✕</button>
+    </div>
+    <div class="log-body sponsor-body">
+      <img class="sponsor-img" id="sponsorImg" alt="微信赞赏码" src="__SPONSOR__">
+      <div class="sponsor-tip">微信扫码即可赞赏，金额随意，感谢你的支持<br>你的每一份支持都是我继续更新的动力</div>
+    </div>
+  </div>
+</div>
+
+<div class="log-modal" id="logModal" hidden>
+  <div class="log-mask" id="logMask"></div>
+  <div class="log-panel" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+    <div class="log-head">
+      <h2 id="logTitle">更新日志</h2>
+      <button class="log-x" id="logClose" type="button" aria-label="关闭更新日志">✕</button>
+    </div>
+    <div class="log-body" id="logBody"></div>
+  </div>
+</div>
+
+<div class="log-modal" id="pickModal" hidden>
+  <div class="log-mask" id="pickMask"></div>
+  <div class="log-panel pick-panel" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <div class="log-head">
+      <h2 id="pickTitle">从图片取色</h2>
+      <button class="log-x" id="pickClose" type="button" aria-label="关闭取色">✕</button>
+    </div>
+    <div class="pick-body">
+      <div class="pick-drop" id="pickDrop">
+        <input type="file" id="pickFile" accept="image/*" hidden>
+        <button class="mini accent" id="pickChoose" type="button">选择图片</button>
+        <span>从<u>文件</u>或<u>相册</u>选一张图，也可以拖进来或按 Ctrl/⌘+V 粘贴</span>
+      </div>
+      <div class="pick-stage" id="pickStage" hidden>
+        <canvas id="pickCanvas"></canvas>
+        <div class="pick-loupe" id="pickLoupe" hidden><canvas id="loupeCanvas" width="96" height="96"></canvas></div>
+      </div>
+    </div>
+    <div class="pick-foot">
+      <span class="pick-swatch" id="pickSwatch"></span>
+      <span class="pick-hex" id="pickHex">在图片上点击取色</span>
+      <button class="mini" id="pickAgain" type="button" hidden>换一张</button>
+      <button class="mini accent" id="pickUse" type="button" disabled>使用</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose">✕</button>
+  <div class="lb-inner">
+    <img class="lb-img" id="lbImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+    <div class="lb-bar">
+      <span class="lb-name" id="lbName"></span>
+      <button class="btn" id="lbSave" style="padding:8px 14px;font-size:13px">下载原图</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* @inject:scripts */
+ </script>
+</body>
+</html>

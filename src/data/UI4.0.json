@@ -1,0 +1,319 @@
+{
+	"scale": 2,
+	"elements": {
+		"排名": {
+			"use_base_image": false,
+			"canvas_width": 216,
+			"canvas_height": 216,
+			"auto_crop": true,
+			"crop_padding": 25,
+			"export_name": "排名",
+			"texts": [
+				{
+					"text_content": "{排名:0>2}",
+					"font_path": "DelaGothicOne-Regular.ttf",
+					"font_size": 110,
+					"color": "#FE7715",
+					"alignment": "center",
+					"x": 108,
+					"y": 108,
+					"stroke_width": 3,
+					"stroke_color": "#000000"
+				}
+			]
+		},
+		"投稿日期": {
+			"use_base_image": false,
+			"canvas_width": 1920,
+			"canvas_height": 1000,
+			"auto_crop": true,
+			"export_name": "投稿日期",
+			"texts": [
+				{
+					"text_content": "投稿日期：投稿日期[:10]",
+					"font_path": "DelaGothicOne-Regular.ttf",
+					"font_size": 50,
+					"color": "#FFFFFF",
+					"alignment": "center",
+					"x": 960,
+					"y": 500,
+					"stroke_width": 2,
+					"stroke_color": "#000000"
+				}
+			]
+		},
+		"上周排名": {
+			"use_base_image": false,
+			"canvas_width": 216,
+			"canvas_height": 216,
+			"auto_crop": true,
+			"crop_padding": 25,
+			"export_name": "上周排名",
+			"texts": [
+				{
+					"text_content": "{上周排名:0>2}",
+					"replace_zero": "~",
+					"font_path": "DelaGothicOne-Regular.ttf",
+					"font_size": 110,
+					"color": "#FE7715",
+					"alignment": "center",
+					"x": 108,
+					"y": 108,
+					"stroke_width": 3,
+					"stroke_color": "#000000"
+				}
+			]
+		},
+		"在榜周数": {
+			"use_base_image": false,
+			"canvas_width": 216,
+			"canvas_height": 216,
+			"auto_crop": true,
+			"crop_padding": 25,
+			"export_name": "在榜周数",
+			"texts": [
+				{
+					"text_content": "{在榜周数:0>2}",
+					"replace_zero": "~",
+					"font_path": "DelaGothicOne-Regular.ttf",
+					"font_size": 110,
+					"color": "#FE7715",
+					"alignment": "center",
+					"x": 108,
+					"y": 108,
+					"stroke_width": 3,
+					"stroke_color": "#000000"
+				}
+			]
+		},
+		"最高排名": {
+			"use_base_image": false,
+			"canvas_width": 216,
+			"canvas_height": 216,
+			"auto_crop": true,
+			"crop_padding": 25,
+			"export_name": "最高排名",
+			"texts": [
+				{
+					"text_content": "{最高排名:0>2}",
+					"replace_zero": "~",
+					"font_path": "DelaGothicOne-Regular.ttf",
+					"font_size": 110,
+					"color": "#FE7715",
+					"alignment": "center",
+					"x": 108,
+					"y": 108,
+					"stroke_width": 3,
+					"stroke_color": "#000000"
+				}
+			]
+		},
+		"播放分": {
+			"use_base_image": false,
+			"canvas_width": 1000,
+			"canvas_height": 200,
+			"auto_crop": true,
+			"crop_padding": 10,
+			"export_name": "播放分",
+			"texts": [
+				{
+					"text_content": "播放",
+					"font_path": "NotoSansSC-Black.ttf",
+					"font_size": 38,
+					"color": "#FFFFFFCC",
+					"alignment": "left",
+					"x": 20,
+					"y": 10,
+					"stroke_width": 2,
+					"stroke_color": "#000000CC"
+				},
+				{
+					"text_content": "{播放分:0>7}",
+					"font_path": "SpaceMono-BoldItalic.ttf",
+					"font_size": 50,
+					"color": "#FFFFFFCC",
+					"alignment": "left",
+					"relative_x": 20,
+					"y": 10,
+					"stroke_width": 2,
+					"stroke_color": "#000000CC"
+				}
+			]
+		},
+		"点赞分": {
+			"use_base_image": false,
+			"canvas_width": 1000,
+			"canvas_height": 200,
+			"auto_crop": true,
+			"crop_padding": 10,
+			"export_name": "点赞分",
+			"texts": [
+				{
+					"text_content": "点赞",
+					"font_path": "NotoSansSC-Black.ttf",
+					"font_size": 38,
+					"color": "#FFFFFFCC",
+					"alignment": "left",
+					"x": 20,
+					"y": 10,
+					"stroke_width": 2,
+					"stroke_color": "#000000CC"
+				},
+				{
+					"text_content": "{点赞分:0>7}",
+					"font_path": "SpaceMono-BoldItalic.ttf",
+					"font_size": 50,
+					"color": "#FFFFFFCC",
+					"alignment": "left",
+					"relative_x": 20,
+					"y": 10,
+					"stroke_width": 2,
+					"stroke_color": "#000000CC"
+				}
+			]
+		},
+		"投币分": {
+			"use_base_image": false,
+			"canvas_width": 1000,
+			"canvas_height": 200,
+			"auto_crop": true,
+			"crop_padding": 10,
+			"export_name": "投币分",
+			"texts": [
+				{
+					"text_content": "投币",
+					"font_path": "NotoSansSC-Black.ttf",
+					"font_size": 38,
+					"color": "#FFFFFFCC",
+					"alignment": "left",
+					"x": 20,
+					"y": 10,
+					"stroke_width": 2,
+					"stroke_color": "#000000CC"
+				},
+				{
+					"text_content": "{投币分:0>7}",
+					"font_path": "SpaceMono-BoldItalic.ttf",
+					"font_size": 50,
+					"color": "#FFFFFFCC",
+					"alignment": "left",
+					"relative_x": 20,
+					"y": 10,
+					"stroke_width": 2,
+					"stroke_color": "#000000CC"
+				}
+			]
+		},
+		"收藏分": {
+			"use_base_image": false,
+			"canvas_width": 1000,
+			"canvas_height": 200,
+			"auto_crop": true,
+			"crop_padding": 10,
+			"export_name": "收藏分",
+			"texts": [
+				{
+					"text_content": "收藏",
+					"font_path": "NotoSansSC-Black.ttf",
+					"font_size": 38,
+					"color": "#FFFFFFCC",
+					"alignment": "left",
+					"x": 20,
+					"y": 10,
+					"stroke_width": 2,
+					"stroke_color": "#000000CC"
+				},
+				{
+					"text_content": "{收藏分:0>7}",
+					"font_path": "SpaceMono-BoldItalic.ttf",
+					"font_size": 50,
+					"color": "#FFFFFFCC",
+					"alignment": "left",
+					"relative_x": 20,
+					"y": 10,
+					"stroke_width": 2,
+					"stroke_color": "#000000CC"
+				}
+			]
+		},
+		"排名图标": {
+			"use_base_image": false,
+			"canvas_width": 150,
+			"canvas_height": 150,
+			"top_image": "icon-rank-{排名变化}-yellow.png",
+			"center_top_image": true,
+			"export_name": "排名图标",
+			"texts": []
+		},
+		"歌曲信息": {
+			"use_base_image": false,
+			"canvas_width": 1500,
+			"canvas_height": 200,
+			"auto_crop": false,
+			"crop_padding": 10,
+			"export_name": "歌曲信息",
+			"texts": [
+				{
+					"text_content": "{视频名}",
+					"font_path": "NotoSansSC-Black.ttf",
+					"font_size": 60,
+					"color": "#FFFFFF",
+					"alignment": "left",
+					"x": 20,
+					"y": 20,
+					"stroke_width": 2,
+					"stroke_color": "#000000"
+				},
+				{
+					"text_content": "({曲名})",
+					"font_path": "NotoSansSC-Black.ttf",
+					"font_size": 40,
+					"color": "#FFFFFF80",
+					"alignment": "left",
+					"relative_x": 20,
+					"y": 35,
+					"stroke_width": 2,
+					"stroke_color": "#00000080"
+				},
+				{
+					"text_content": "{P主} - {歌姬}",
+					"font_path": "NotoSansSC-Black.ttf",
+					"font_size": 40,
+					"color": "#FFFFFF",
+					"alignment": "left",
+					"x": 25,
+					"y": 100,
+					"stroke_width": 2,
+					"stroke_color": "#000000"
+				}
+			]
+		},
+		"总分": {
+			"use_base_image": true,
+			"base_image": "icon-score-base.png",
+			"export_name": "总分",
+			"texts": [
+				{
+					"text_content": "Rate: {Rate}",
+					"font_path": "SpaceGrotesk-Bold.ttf",
+					"font_size": 28,
+					"color": "#FFFFFF",
+					"alignment": "center",
+					"x": 110,
+					"y": 32
+				},
+				{
+					"text_content": "{得分:0>8}",
+					"font_path": "SpaceMono-BoldItalic.ttf",
+					"font_size": 55,
+					"color": "#FFFFFF",
+					"alignment": "left",
+					"x": 230,
+					"y": 10,
+					"stroke_width": 2,
+					"stroke_color": "#000000"
+				}
+			]
+		}
+	}
+}

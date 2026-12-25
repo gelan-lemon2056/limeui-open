@@ -1,0 +1,15 @@
+{
+  "name": "limeui",
+  "version": "0.43.10",
+  "description": "LimeUI 榜单素材生成器网页版 · 浏览器 Canvas 2D 移植，零外部请求",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:split": "node scripts/build.mjs --split",
+    "serve": "node scripts/serve.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs"
+  },
+  "keywords": ["canvas", "bilibili", "ranking", "image-generator", "liteui"],
+  "engines": { "node": ">=18" }
+}
