@@ -1,6 +1,6 @@
 # LimeUI · 榜单素材生成器（网页版）
 
-**在线体验：<https://limeui.wwh.us.ci/>** —— 免安装，打开即用。
+**在线体验**：[limeui.wwh.us.ci](https://limeui.wwh.us.ci/) —— 免安装，打开即用。
 
 > **来源与致谢**
 > 本项目是 [LiteUI](https://github.com/LaoSiBai/LiteUI-oss)（作者 **LaoSiBai**，MIT 许可）的浏览器端移植版：
