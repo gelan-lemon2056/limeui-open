@@ -1,5 +1,7 @@
 # LimeUI · 榜单素材生成器（网页版）
 
+**在线体验：<https://limeui.wwh.us.ci/>** —— 免安装，打开即用。
+
 > **来源与致谢**
 > 本项目是 [LiteUI](https://github.com/LaoSiBai/LiteUI-oss)（作者 **LaoSiBai**，MIT 许可）的浏览器端移植版：
 > 原版的版式定义（`UI4.0.json`）、元素素材与配色体系来自上游，本仓库把服务端 Skia 渲染改写为
