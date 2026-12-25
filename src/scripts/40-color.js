@@ -135,14 +135,17 @@
   }
 
   /* 渐变上色：每个素材单独一条渐变。
-     中心 = 该素材「彩色像素」的质心；渐变半径按彩色部分的实际形状取
-     （按角度分桶记录边界距离，插值后得到贴合形状的半径 R(θ)），
-     因此不同形状的素材各自展开自己的渐变，透明区域与白色描边保持原样。 */
+     上下 / 左右 = 沿该轴的线性渐变，端点取该素材「彩色像素」在该轴上的两端，
+     所以色阶 0→1 正好铺满彩色部分，范围中心就是彩色区的中心；
+     由内到外 = 径向，以彩色像素质心为中心、半径按彩色部分实际形状取
+     （按角度分桶记录边界距离，插值后得到贴合形状的半径 R(θ)）。
+     透明区域与白色描边一律保持原样。 */
   var SHAPE_BINS = 96;
 
   function tintPixelsGrad(d, w, h){
     var G = TINT.grad, degL = G.degL, sfL = G.sfL, vfL = G.vfL;
     var i, x, y, q, r, gg, b, mx, mn, dd, ss, n = 0, sx = 0, sy = 0;
+    var bx0 = w, bx1 = -1, by0 = h, by1 = -1;
 
     /* ① 找彩色像素的质心（忽略透明像素与白/灰/黑） */
     for (y = 0; y < h; y++){
@@ -154,14 +157,30 @@
         mn = r < gg ? (r < b ? r : b) : (gg < b ? gg : b);
         if (mx === 0 || (mx - mn) / mx < GRAY_EPS) continue;
         sx += x; sy += y; n++;
+        if (x < bx0) bx0 = x; if (x > bx1) bx1 = x;
+        if (y < by0) by0 = y; if (y > by1) by1 = y;
       }
     }
     if (!n) return;
     var cx = sx / n, cy = sy / n;
 
-    /* ② 按角度分桶量彩色区域边界半径 */
-    var NB = SHAPE_BINS, rad = new Float32Array(NB), cnt = new Int32Array(NB);
+    /* 渐变范围：上下 / 左右 是沿轴的线性渐变，端点取彩色区在该轴上的两端，
+       因此色阶 0→1 正好铺满彩色部分，范围中心就是彩色区的中心；
+       只有「由内到外」才用径向。 */
+    var dir = G.dir || "v";
+    var linear = dir !== "r";
+    var span = 1, base = 0;
+    if (linear){
+      span = dir === "h" ? (bx1 - bx0) : (by1 - by0);
+      base = dir === "h" ? bx0 : by0;
+      if (span < 1) span = 1;
+    }
+
+    /* ② 只有「由内到外」才量形状半径 */
+    var NB = SHAPE_BINS, sm = null;
     var ang, bin, dx, dy, dist, PI2 = Math.PI * 2;
+    if (!linear){
+    var rad = new Float32Array(NB), cnt = new Int32Array(NB);
     for (y = 0; y < h; y++){
       for (x = 0; x < w; x++){
         q = (y * w + x) * 4;
@@ -202,8 +221,9 @@
       }
       sm[k] = Math.max(1, acc / wsum);
     }
+    }
 
-    /* ③ 逐像素按「到质心的距离 / 该方向形状半径」取色标 */
+    /* ③ 逐像素取色标：线性走轴投影，径向走「到质心距离 / 形状半径」 */
     var t, kk, hh, vv, c2, xx, mm;
     for (y = 0; y < h; y++){
       for (x = 0; x < w; x++){
@@ -216,13 +236,18 @@
         if (mx === 0) continue;
         ss = dd / mx;
         if (ss < GRAY_EPS) continue;
-        dx = x - cx; dy = y - cy;
-        dist = Math.sqrt(dx * dx + dy * dy);
-        ang = Math.atan2(dy, dx);
-        bin = Math.floor((ang + Math.PI) / PI2 * NB);
-        if (bin < 0) bin = 0; if (bin > NB - 1) bin = NB - 1;
-        t = sm[bin] > 0 ? dist / sm[bin] : 1;
-        if (t > 1) t = 1;
+        if (linear){
+          t = ((dir === "h" ? x : y) - base) / span;
+          if (t < 0) t = 0; else if (t > 1) t = 1;
+        } else {
+          dx = x - cx; dy = y - cy;
+          dist = Math.sqrt(dx * dx + dy * dy);
+          ang = Math.atan2(dy, dx);
+          bin = Math.floor((ang + Math.PI) / PI2 * NB);
+          if (bin < 0) bin = 0; if (bin > NB - 1) bin = NB - 1;
+          t = sm[bin] > 0 ? dist / sm[bin] : 1;
+          if (t > 1) t = 1;
+        }
         kk = (t * (GradLUT_N - 1)) | 0;
         if (dd === 0) hh = 0;
         else if (mx === r) hh = 60 * (((gg - b) / dd) % 6);
@@ -263,8 +288,15 @@
     var hsv0 = rgbToHsv(parseInt(m[1].slice(0,2),16), parseInt(m[1].slice(2,4),16), parseInt(m[1].slice(4,6),16));
     if (hsv0[1] < GRAY_EPS) return hex;
     var alpha = m[2] || "", R = PAINT_RECT, gr;
-    var cx = R.x0 + R.w / 2, cy = R.y0 + R.h / 2;
-    gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(R.w, R.h) / 2);
+    var gdir = TINT.grad.dir || "v";
+    if (gdir === "r"){
+      var cx = R.x0 + R.w / 2, cy = R.y0 + R.h / 2;
+      gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(R.w, R.h) / 2);
+    } else if (gdir === "h"){
+      gr = ctx.createLinearGradient(R.x0, R.y0, R.x0 + R.w, R.y0);
+    } else {
+      gr = ctx.createLinearGradient(R.x0, R.y0, R.x0, R.y0 + R.h);
+    }
     var st = TINT.grad.stops;
     for (var i = 0; i < st.length; i++){
       gr.addColorStop(st.length === 1 ? 0 : i / (st.length - 1), st[i] + alpha);
