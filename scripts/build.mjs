@@ -8,7 +8,7 @@
  *   1. 读 src/index.html 作为页面骨架
  *   2. 按文件名顺序拼接 src/styles/*.css  → 注入 <style>，其中 __FONTFACE__ 换成 @font-face 列表
  *   3. 按文件名顺序拼接 src/scripts/*.js → 注入 <script>
- *   4. 把 UI4.0.json、素材 PNG、字体、赞助二维码按 __XXX__ 占位符填进去
+ *   4. 把 UI4.0.json、素材 PNG、字体按 __XXX__ 占位符填进去
  *   5. __BETA__ 决定这是公布版还是内测版
  */
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync } from 'node:fs';
