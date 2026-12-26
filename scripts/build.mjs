@@ -66,7 +66,6 @@ const css = cssFiles.map((f) => read(join('src', 'styles', f))).join('\n');
 const js  = jsFiles.map((f) => read(join('src', 'scripts', f))).join('\n');
 
 /* ---------- 注入 ---------- */
-const inlineSponsor = 'data:image/png;base64,' + b64(join('assets', 'sponsor.png'));
 
 const shell = read(join('src', 'index.html'));
 function render(beta, inline){
@@ -76,7 +75,6 @@ function render(beta, inline){
     .replace('__CONFIG_JSON__', () => JSON.stringify(JSON.parse(read(join('src', 'data', 'UI4.0.json'))), null, 1))
     .replace('__IMG_MAP__', () => JSON.stringify(imgMap('img', 'assets/', inline), null, 0))
     .replace('__IMG_MAP_GREEN__', () => JSON.stringify(imgMap('img-green', 'assets/green/', inline), null, 0))
-    .replace('__SPONSOR__', () => inline ? inlineSponsor : 'assets/sponsor.png')
     .replace('__NOTICE_CSS__', '')
     .replace('__NOTICE_HTML__', '')
     .replace('__BETA__', () => String(beta));
@@ -104,7 +102,6 @@ if (split){
     copyFileSync(p('assets', 'img-green', f), join(site, 'assets', 'green', f));
   for (const f of readdirSync(p('assets', 'fonts')))
     copyFileSync(p('assets', 'fonts', f), join(site, 'assets', f));
-  copyFileSync(p('assets', 'sponsor.png'), join(site, 'assets', 'sponsor.png'));
 
   writeFileSync(join(site, 'index.html'), render(false, false));
   writeFileSync(join(site, 'index-beta.html'), render(true, false));

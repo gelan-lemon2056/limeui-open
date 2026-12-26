@@ -14,21 +14,6 @@
   .log-btn:hover{ color:var(--strong); border-color:var(--accent); }
 
   /* ── 赞助弹窗 ── */
-  .sponsor-panel{ max-width:430px; }
-  .sponsor-body{
-    padding:16px 16px 20px; display:flex; flex-direction:column;
-    align-items:center; gap:12px; overflow:auto;
-  }
-  .sponsor-img{
-    width:100%; max-width:320px; height:auto; display:block;
-    border-radius:10px; background:#fff;
-  }
-  .sponsor-tip{
-    font-family:var(--mono); font-size:14.5px; font-weight:700; line-height:1.7;
-    color:var(--muted2); text-align:center; letter-spacing:.02em;
-  }
-  .sponsor-tip b{ color:var(--accent); font-weight:700; }
-
   /* ── 更新日志弹窗 ── */
   .log-modal{ position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:20px; }
   .log-modal[hidden]{ display:none; }
@@ -155,8 +140,6 @@
     .bili-btn{ padding:5px 7px; font-size:13.5px; letter-spacing:0; }
     .bili-btn .bi-l{ display:none; }
     .bili-btn .bi-s{ display:inline; }
-    .sponsor-btn .sp-l{ display:none; }
-    .sponsor-btn .sp-s{ display:inline; }
     .sfx-btn{ padding:5px 7px; font-size:13.5px; }
     .sfx-btn .sfx-l{ display:none; }
     .tt{ padding:5px 8px; font-size:13.5px; }

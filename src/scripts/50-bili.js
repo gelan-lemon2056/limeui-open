@@ -10,10 +10,7 @@
     files:[], busy:false, zipping:false, lastScale:0, compose:null
   };
 
-  /* ── 哔哩哔哩入口：电脑走空间链接，手机/平板走短链 ── */
-  var BILI_DESKTOP = "https://space.bilibili.com/3546639495071910?spm_id_from=333.337.0.0";
-  var BILI_MOBILE  = "https://b23.tv/o2d0swh";
-
+  /* 手持设备判断：出图倍率用它决定要不要降档 */
   function isHandheld(){
     var ua = navigator.userAgent || "";
     if (/Android|iPhone|iPod|iPad|Tablet|Mobile|HarmonyOS|Silk|Kindle/i.test(ua)) return true;
@@ -21,9 +18,3 @@
     if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return true;
     return false;
   }
-  function applyBiliLink(){
-    var el = $("biliBtn");
-    if (!el) return;
-    el.setAttribute("href", isHandheld() ? BILI_MOBILE : BILI_DESKTOP);
-  }
-  applyBiliLink();

@@ -23,7 +23,7 @@
 
   /* 供自检脚本调用 */
   window.LiteUI = { generate: generate, state: state, collectFields: collectFields, sfx: sfx, changelog: CHANGELOG, iceDecoded: function(){ return !!iceBufs; },
-                    isHandheld: isHandheld, applyBiliLink: applyBiliLink };
+                    isHandheld: isHandheld };
 
   /* 等待素材解码完成后再放开按钮 */
   Promise.all(Object.keys(IMG_SRC).map(function(k){ return loadImg(k).catch(function(){}); })

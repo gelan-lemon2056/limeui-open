@@ -46,12 +46,12 @@ src/
     31-align-artist.js      「P主 - 歌姬」行与歌名行墨迹左边缘对齐
     32-render.js            单张元素渲染主流程
     40-color.js             调色：HSV 旋转、渐变 LUT、整图上色
-    50-bili.js              哔哩哔哩入口（电脑 / 移动端分流）
+    50-bili.js              交互状态容器与手持设备判断
     51-scale.js             出图倍率与弱机判定
     52-font-picker.js       字体选择与上传（IndexedDB 持久化）
     53-sfx.js               音效（Freesound CC0 冰块录音，base64 内联）
     54-changelog.js         更新日志
-    55-dialogs.js           日志 / 赞助弹窗
+    55-dialogs.js           更新日志弹窗
     60-egg-newyear.js       元旦 / 春节倒计时彩蛋
     61-egg-xmas.js          圣诞彩蛋（飘雪）
     70-settings.js          设置面板
@@ -69,7 +69,6 @@ assets/
   img/                    橘黄主题素材（原版 Img/）
   img-green/              绿色主题素材
   fonts/                  内置字体子集（woff2，含中 / 日 / 英字形）
-  sponsor.png             赞助二维码
 scripts/
   build.mjs               构建：拼接样式脚本 + 注入素材，产出单文件 / 拆分版
   serve.mjs               预览服务（Node 内置 http，零依赖）
